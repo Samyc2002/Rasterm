@@ -509,7 +509,7 @@ def _poll_keys() -> set[str]:
             elif key == "\x1b":
                 keys.add("escape")
             else:
-                keys.add(key.lower())
+                keys.add({"\x08": "backspace"}.get(key, key.lower()))
         return keys
     import select
 
@@ -526,7 +526,7 @@ def _poll_keys() -> set[str]:
         elif key in ("\r", "\n"):
             keys.add("enter")
         else:
-            keys.add(key.lower())
+            keys.add("backspace" if key == "\x7f" else key.lower())
     return keys
 
 
@@ -1233,7 +1233,10 @@ def main() -> int:
         prog="rasterm",
         description="Play video or audio in your terminal using colored blocks.",
     )
-    parser.add_argument("file", type=Path, help="media file to play")
+    parser.add_argument(
+        "file", type=Path, nargs="?",
+        help="media file to play (opens the file browser when omitted)",
+    )
     parser.add_argument("--fps", type=int, default=60, help="maximum output frame rate (default: 60)")
     parser.add_argument(
         "--no-color", action="store_true",
@@ -1263,11 +1266,11 @@ def main() -> int:
     args = parser.parse_args()
     if args.fps < 1 or args.fps > 120:
         parser.error("--fps must be between 1 and 120")
-    if not args.file.is_file():
+    if args.file is not None and not args.file.is_file():
         parser.error(f"file does not exist: {args.file}")
     if args.subtitle_file is not None and not args.subtitle_file.is_file():
         parser.error(f"subtitle file does not exist: {args.subtitle_file}")
-    if args.subtitle not in ("auto", "off"):
+    if args.subtitle not in (None, "auto", "off"):
         try:
             if int(args.subtitle) < 0:
                 raise ValueError
@@ -1276,16 +1279,25 @@ def main() -> int:
     if not sys.stdout.isatty():
         parser.error("playback requires an interactive terminal")
     try:
-        play(
-            args.file.resolve(), args.fps, not args.no_color, args.stereo, args.density,
-            args.theme, args.subtitle,
-            args.subtitle_file.resolve() if args.subtitle_file else None,
-        )
+        media_file = args.file.resolve() if args.file else None
+        fps, color, stereo, density, theme = args.fps, not args.no_color, args.stereo, args.density, args.theme
+        subtitle = args.subtitle or "auto"
+        subtitle_file = args.subtitle_file.resolve() if args.subtitle_file else None
+        if media_file is None:
+            from .launcher import interactive_launch
+            selection = interactive_launch(Path.cwd(), fps, color, stereo, density, theme, subtitle)
+            if selection is None:
+                return 0
+            media_file = selection.path
+            fps, color, stereo, density, theme, subtitle = (
+                selection.fps, selection.color, selection.stereo,
+                selection.density, selection.theme, selection.subtitle,
+            )
+        play(media_file, fps, color, stereo, density, theme, subtitle, subtitle_file)
     except PlayerError as exc:
         print(f"rasterm: {exc}", file=sys.stderr)
         return 1
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -8,9 +8,12 @@ Rasterm is a terminal media player that renders video as colorful block art, wit
 - FFmpeg, FFprobe, and FFplay on `PATH`
 - A modern terminal with ANSI true-color support
 
-The default 60 FPS is a ceiling. Rasterm drops stale frames when rendering falls behind to keep playback close to the audio timeline. Terminal dimensions are read at startup; resizing during playback is not supported yet.
+The default 60 FPS is a maximum; output is also limited by the source frame rate and terminal rendering speed. Rasterm drops stale frames when rendering falls behind to stay close to the audio timeline. The terminal size is read at startup, so restart playback after resizing the terminal.
 
 ## Install and run
+
+Run `rasterm` with no arguments to open the interactive media browser in the current directory. Browse with the arrow keys, press Enter on a file, adjust playback options, and choose **Start playback**. Use Backspace to go to the parent folder, `.` to show or hide hidden entries, and Escape to return or quit. `rasterm path/to/file.mkv` continues to start playback directly.
+
 
 The setup scripts install FFmpeg through the platform package manager when needed and install Rasterm into a local `.venv`. They do not install Python. On Windows, the PowerShell script downloads a pinned FFmpeg essentials archive, checks its SHA-256 checksum, stores it in ignored `.tools/`, and adds its bin directory to the user `PATH`. On Linux and macOS, the shell script uses the available system package manager (apt, dnf, pacman, zypper, apk, or Homebrew); it may use `sudo`. Fedora may require enabling a repository that provides FFmpeg before running setup.
 
@@ -31,7 +34,7 @@ source .venv/bin/activate
 rasterm /path/to/movie.mkv
 ```
 
-The `ascii-video` command remains as a compatibility alias. Run `rasterm --help` for all options.
+The `ascii-video` command remains as a compatibility alias. Run `rasterm --help` for all options. The interactive launcher lets you change frame rate, color rendering, stereo view, pixel density, theme, and subtitle mode before playback.
 
 ## Playback controls
 
@@ -62,7 +65,7 @@ A macOS `.app` or Linux AppImage is not produced: Rasterm is a terminal CLI, so 
 
 ## Development
 
-Install the Python package into the active environment with `python -m pip install -e .`. The package source is in `src/ascii_video_player/`; setup scripts are in `scripts/`. No test suite, formatter, or linter is configured yet.
+Install the Python package into the active environment with `python -m pip install -e .`. The package source is in `src/ascii_video_player/`; setup scripts are in `scripts/`. No test suite, formatter, or linter is configured yet. Release maintainers can follow the [release and WinGet submission checklist](docs/releasing.md).
 
 ## Future direction
 

@@ -2,28 +2,24 @@
 
 ## Project Structure
 
-The Python package is in `src/ascii_video_player/`; `cli.py` contains playback and terminal UI logic, while `themes.py` defines palettes. `pyproject.toml` defines the Rasterm package and CLI aliases. Environment setup is in `scripts/setup-environment.ps1` (Windows) and `scripts/setup-environment.sh` (Linux/macOS). `scripts/package_entry.py` is the PyInstaller entry point. Release automation lives in `.github/workflows/build-release.yml`.
+The Python package lives in `src/ascii_video_player/`. `cli.py` owns probing, FFmpeg playback, terminal rendering, controls, and subtitle timing; `launcher.py` provides the interactive browser and playback options; `themes.py` defines the color palettes. `pyproject.toml` defines package metadata and the `rasterm` / `ascii-video` commands. Setup scripts are in `scripts/`; release builds are in `.github/workflows/build-release.yml`.
 
 ## Development Setup
 
-Use Python 3.10 or newer and FFmpeg, FFprobe, and FFplay. On Windows, run `Set-ExecutionPolicy -Scope Process Bypass` then `./scripts/setup-environment.ps1`; on Linux/macOS run `./scripts/setup-environment.sh`. Activate with the platform's `.venv` activation script and use `rasterm path/to/file.mkv`. Install editable with `python -m pip install -e .`. The setup scripts install the FFmpeg tools through a verified local archive on Windows or the system package manager on Linux/macOS; Python itself must already be installed.
+Use Python 3.10+ and FFmpeg, FFprobe, and FFplay on PATH. Windows: run `Set-ExecutionPolicy -Scope Process Bypass`, then `./scripts/setup-environment.ps1`. Linux/macOS: run `./scripts/setup-environment.sh`. Activate the created `.venv`, then run `rasterm` for the interactive browser or `rasterm path/to/media.mkv` for direct playback. For source work, install with `python -m pip install -e .`. Python must be installed beforehand; setup scripts install FFmpeg (and the editable project environment), not Python.
 
-## Build and Release
+## Coding and Documentation
 
-GitHub Actions builds Windows x64, Linux x64, macOS Intel, and macOS arm64 packages. Pushes to `main` create nightly prereleases; version tags such as `v0.1.0` create stable releases and include generated WinGet manifests. Keep the tag version equal to `pyproject.toml`. Release executables bundle Python, not FFmpeg; keep runtime requirements documented.
+Use four spaces in Python, descriptive `snake_case` names, and `UPPER_CASE` constants. Keep changes focused and preserve the separation between media probing, rendering, playback, and themes as code grows. Update `README.md` for user-visible behavior and this guide when contributor commands or structure change. Do not commit local media, downloaded tools, virtual environments, or generated release assets.
 
-## Coding Style
+## Build, Validation, and Tests
 
-Use four spaces for Python indentation, descriptive `snake_case` names, and `UPPER_CASE` module constants. Keep media probing, playback, rendering, themes, and CLI concerns separable. Document new user commands in both `README.md` and this file. Keep downloaded tools, generated packages, virtual environments, and local media out of source control.
-
-## Testing
-
-No test suite, formatter, or linter is configured. Do not commit copyrighted media; use small synthetic fixtures if tests are introduced. Build changes should preserve the CLI entry points `rasterm` and `ascii-video`.
+GitHub Actions builds Windows x64, Linux x64, macOS Intel, and macOS arm64 artifacts. A push to `main` publishes a nightly prerelease; a `vX.Y.Z` tag publishes a stable release and generated WinGet manifest bundle. The tag must match `pyproject.toml`. Executables bundle Python but require FFmpeg tools separately. No test suite, formatter, or linter is configured; do not claim checks that were not run. If tests are introduced, use small synthetic media fixtures and document the test command here and in the README.
 
 ## Commits and Pull Requests
 
-Use short imperative commit subjects, such as `Add Linux setup script`. Pull requests should describe user-visible changes and validation performed; include terminal screenshots or a short recording for visual changes.
+Use short imperative commit subjects (for example, `Add Linux setup script`). Pull requests should explain the user-visible change and validation performed; include a terminal screenshot or short recording for UI changes. Never commit copyrighted media or machine-specific paths.
 
-## Future Rendering Work
+## Future Rendering Direction
 
-Native terminal-image playback remains a future investigation. Prefer a cross-terminal abstraction and retain text rendering as the portable fallback.
+Native terminal-image playback is a future investigation. Prefer a cross-terminal abstraction and keep the current portable text renderer available.
