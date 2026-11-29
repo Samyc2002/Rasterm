@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rasterm"
+version = "0.1.0"
+description = "A terminal media player that renders video as colorful block art, with synchronized subtitles, playback controls, and customizable themes."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Rasterm contributors" }]
+keywords = ["terminal", "video", "media-player", "ascii-art", "ffmpeg"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.urls]
+Homepage = "https://github.com/Samyc2002/--Rasterm"
+Repository = "https://github.com/Samyc2002/--Rasterm"
+Issues = "https://github.com/Samyc2002/--Rasterm/issues"
+
+[project.scripts]
+rasterm = "ascii_video_player.cli:main"
+ascii-video = "ascii_video_player.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
