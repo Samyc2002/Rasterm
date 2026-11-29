@@ -1,29 +1,29 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
+## Project Structure
 
-The Python package is in `src/ascii_video_player/`; the CLI and playback pipeline are in `cli.py`, and named interface palettes live in `themes.py`. Project metadata and the `rasterm` / `ascii-video` entry points are in `pyproject.toml`. Windows environment setup is in `scripts/setup-environment.ps1`. User-facing setup and runtime requirements belong in `README.md`. Keep `.tools/`, generated output, virtual environments, and local media out of source control.
+The Python package is in `src/ascii_video_player/`; `cli.py` contains playback and terminal UI logic, while `themes.py` defines palettes. `pyproject.toml` defines the Rasterm package and CLI aliases. Environment setup is in `scripts/setup-environment.ps1` (Windows) and `scripts/setup-environment.sh` (Linux/macOS). `scripts/package_entry.py` is the PyInstaller entry point. Release automation lives in `.github/workflows/build-release.yml`.
 
-## Build, Test, and Development Commands
+## Development Setup
 
-On Windows, run `Set-ExecutionPolicy -Scope Process Bypass` then `./scripts/setup-environment.ps1` to create `.venv`, CLI launchers, and local FFmpeg tools. Activate with `.\.venv\Scripts\Activate.ps1`; run `rasterm path/to/file.mkv` (`ascii-video` remains a compatibility alias). For development, install with `python -m pip install -e .`. The `--fps` option caps output rate; stale frames are dropped rather than queued when rendering lags. Text subtitle cues are extracted by FFmpeg and rendered in two terminal rows below the video, synchronized to FFmpeg frame PTS; prefer the marked default, then forced, then first text track. Matching SRT/ASS/SSA/WebVTT sidecars load when no embedded text track exists. Bitmap subtitle images cannot be shown as readable terminal text. `--subtitle off`, `--subtitle N`, and `--subtitle-file PATH` override selection. Playback controls are Space/P, arrows, A/D, H/L, W/S, J/K, +/-, T for the live theme picker, C to toggle subtitles, and Q/Escape. In the picker, arrows preview palettes, Enter keeps one for the current session, and Escape restores the prior palette. Seeking and volume changes restart playback at the selected timestamp when playback is active. There is no test suite, formatter, or linter configured yet.
+Use Python 3.10 or newer and FFmpeg, FFprobe, and FFplay. On Windows, run `Set-ExecutionPolicy -Scope Process Bypass` then `./scripts/setup-environment.ps1`; on Linux/macOS run `./scripts/setup-environment.sh`. Activate with the platform's `.venv` activation script and use `rasterm path/to/file.mkv`. Install editable with `python -m pip install -e .`. The setup scripts install the FFmpeg tools through a verified local archive on Windows or the system package manager on Linux/macOS; Python itself must already be installed.
 
-## Coding Style & Naming Conventions
+## Build and Release
 
-Use four spaces for Python indentation, descriptive `snake_case` function and variable names, and `UPPER_CASE` module constants. Keep CLI, media probing (including stereo layout), quadrant (the default high-detail renderer), half-block/ASCII rendering, theme palettes, and playback responsibilities separable as the package grows. The video is centered on the selected theme background; dimensions are measured once at startup, so live resize is not supported. Terminal text cells have a fixed block grid; higher pixel resolution requires a terminal graphics protocol. No formatter or linter is configured yet; avoid adding one without documenting its command and configuration.
+GitHub Actions builds Windows x64, Linux x64, macOS Intel, and macOS arm64 packages. Pushes to `main` create nightly prereleases; version tags such as `v0.1.0` create stable releases and include generated WinGet manifests. Keep the tag version equal to `pyproject.toml`. Release executables bundle Python, not FFmpeg; keep runtime requirements documented.
+
+## Coding Style
+
+Use four spaces for Python indentation, descriptive `snake_case` names, and `UPPER_CASE` module constants. Keep media probing, playback, rendering, themes, and CLI concerns separable. Document new user commands in both `README.md` and this file. Keep downloaded tools, generated packages, virtual environments, and local media out of source control.
+
+## Testing
+
+No test suite, formatter, or linter is configured. Do not commit copyrighted media; use small synthetic fixtures if tests are introduced. Build changes should preserve the CLI entry points `rasterm` and `ascii-video`.
+
+## Commits and Pull Requests
+
+Use short imperative commit subjects, such as `Add Linux setup script`. Pull requests should describe user-visible changes and validation performed; include terminal screenshots or a short recording for visual changes.
 
 ## Future Rendering Work
 
-Native terminal-image playback is a future investigation only. Prefer a cross-terminal library or protocol abstraction over terminal-specific implementations, and retain text rendering as a portable fallback. Do not introduce a graphics protocol until the project explicitly takes on this work.
-
-## Testing Guidelines
-
-No test framework or test suite is configured yet. When adding tests, use Python `unittest` or document the selected framework, name files `test_*.py`, and keep small synthetic fixtures instead of committing copyrighted media. Cover frame conversion, stream selection, and playback error handling.
-
-## Commit & Pull Request Guidelines
-
-Use short, imperative commit subjects (such as `Add playback controls`). Pull requests should summarize the user-visible change, note validation performed, link related issues, and include terminal screenshots or a short recording for visual changes.
-
-## Security & Configuration
-
-Do not commit credentials, private media, generated frames, or machine-specific paths. Keep local configuration and downloaded FFmpeg tools in ignored paths. The setup script verifies the FFmpeg archive checksum and invokes tools without shell interpolation.
+Native terminal-image playback remains a future investigation. Prefer a cross-terminal abstraction and retain text rendering as the portable fallback.

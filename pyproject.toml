@@ -13,16 +13,16 @@ authors = [{ name = "Rasterm contributors" }]
 keywords = ["terminal", "video", "media-player", "ascii-art", "ffmpeg"]
 classifiers = [
     "Environment :: Console",
-    "Operating System :: Microsoft :: Windows",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Multimedia :: Video",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Samyc2002/--Rasterm"
-Repository = "https://github.com/Samyc2002/--Rasterm"
-Issues = "https://github.com/Samyc2002/--Rasterm/issues"
+Homepage = "https://github.com/Samyc2002/Rasterm"
+Repository = "https://github.com/Samyc2002/Rasterm"
+Issues = "https://github.com/Samyc2002/Rasterm/issues"
 
 [project.scripts]
 rasterm = "ascii_video_player.cli:main"
